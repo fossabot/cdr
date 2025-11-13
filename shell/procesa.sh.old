@@ -1,0 +1,39 @@
+#!/bin/sh
+
+DIR=/usr/local/DATA
+DATA="$DIR/CDR"
+export ASN2TXT="$DIR/bin/asn2txt"
+export LD_LIBRARY_PATH="/usr/lib:/usr/local/lib:/usr/etc/lib:."
+export PATH="/usr/bin:/usr/local/bin:/bin:/usr/local/DATA/bin:."
+export OSLICDIR=/usr/local/DATA/bin
+export OUTDIR=/usr/local/DATA/FEED
+CSVNAME=/tmp/csvname.$$
+FECHA=`date -d '-0 day' '+%Y%m%d'`
+PROCESADOS="/home/DATA-CDR/PROCESADOS/$FECHA"
+
+cdr=$1
+#echo "== Tratando $cdr ==" 
+$ASN2TXT $cdr -schema "$DIR/bin/*.asn1" -in ber -config "$DIR/bin/asn1config.xml"  -decodeheaders \
+ts-32-297 -out csv -prefix -outdir $OUTDIR | fgrep '.csv' > $CSVNAME
+
+ORIGINALCSV=`cat $CSVNAME`
+
+# -- Buscamos registros ANOMALOS que no contengan RecordType en el inicio, para LIMPIARLOS y marcarlos como 'repaired'  ---------------------------------
+CDRFILE=`echo $ORIGINALCSV | awk -F / '{print $NF}' | sed 's/.csv//g' `
+# echo "CDRFILE=$CDRFILE"
+if [ `grep -c "^," $OUTDIR/$ORIGINALCSV` -gt 0 ]
+then
+	#echo "$ORIGINALCSV tiene comas de inicio"
+	grep -v "^," $OUTDIR/$ORIGINALCSV > $OUTDIR/$CDRFILE.repaired.csv
+	mv $OUTDIR/$ORIGINALCSV ~usrdolphin/ATHONET
+	echo $CDRFILE.repaired.csv
+else
+	echo $ORIGINALCSV
+fi
+
+# -- Movemos el CDR tratado al repositorio de PROCESADOS ------------------------------------------
+[[ -d $PROCESADOS ]] || mkdir $PROCESADOS
+(sleep 5 && mv $cdr $PROCESADOS) &
+#mv $cdr $PROCESADOS
+
+rm -f $CSVNAME

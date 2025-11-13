@@ -1,0 +1,102 @@
+@startuml
+' Configuración básica
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+' Definir colores para cada proyecto
+skinparam component {
+  BorderColor Black
+}
+
+title Visión General - Ecosistema de Procesamiento CDR
+
+' Contenedor principal
+rectangle "Ecosistema CDR" {
+  ' Proyecto 1: SIP Softswitch
+  rectangle "Proyecto 1: Integración Softswitch 2" as P1 #LightBlue {
+    [SIP Softswitch 1] as SIP1
+    [SIP Softswitch 2] as SIP2
+    [CSV Processor] as CSVP
+    database "cdr_calls\n(PostgreSQL)" as DBCalls
+  }
+
+  ' Proyecto 2: SMS DLV
+  rectangle "Proyecto 2: Delivery Reports SMS (DLV)" as P2 #LightGreen {
+    rectangle "Opción 1: Generación TXT" as O1 {
+      [esme.sh] as ESME
+      [dlr.php] as DLR
+      [CDR DLV Text Files] as TXT
+    }
+
+    rectangle "Opción 2: BRIDGE" as O2 {
+      [BRIDGE Server] as BRIDGE
+      [MNP API] as MNP
+    }
+
+    [SMS Systems] as SMS
+    database "dlr_results" as DBDLR
+  }
+
+  ' Proyecto 3: Análisis CDR
+  rectangle "Proyecto 3: Procesamiento y Análisis CDR" as P3 #LightSalmon {
+    [CDR Process] as CDRP
+    [PGW Process] as PGWP
+    database "Tablas de Análisis" as DBAnal {
+      [cdr_imsi_real_time]
+      [consumo_dia]
+      [cdr_pgw_RealTime]
+    }
+    [API Services] as API
+    [External Systems\n(HSS, SIG)] as EXT
+  }
+
+  ' Sistemas comunes
+  database "PostgreSQL\n203, 204, 209" as PGDB
+  [PGW201/202] as PGW
+  [Report Generator] as REP
+}
+
+' Relaciones entre proyectos
+P1 .[#Blue]..> PGDB : Almacenamiento
+P2 .[#Green]..> PGDB : Integración
+P3 .[#Red]..> PGDB : Análisis
+
+' Relaciones específicas
+PGW --> CDRP : CDR Data
+SIP1 --> CSVP : CSV Files
+SIP2 --> CSVP : CSV Files
+CSVP --> DBCalls
+DBCalls --> PGDB
+
+' SMS Flujos
+SMS --> ESME
+SMS --> DLR
+ESME --> DBDLR
+DLR --> DBDLR
+ESME --> TXT : Opción 1
+DLR --> TXT : Opción 1
+TXT --> PGDB : Opción 1
+
+SMS --> BRIDGE : Opción 2
+BRIDGE --> MNP : Opción 2
+BRIDGE --> SMS : Opción 2
+
+' Análisis
+CDRP --> DBAnal
+PGWP --> DBAnal
+DBAnal --> API
+API --> EXT
+
+' Reportes
+PGDB --> REP
+
+legend
+  Visión integrada de los tres proyectos en el ecosistema CDR:
+  --
+  Proyecto 1: Integración de Softswitch 2 (SIP)
+  Proyecto 2: Delivery Reports para SMS (DLV)
+  Proyecto 3: Procesamiento y Análisis de CDRs
+endlegend
+
+@enduml

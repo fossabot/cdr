@@ -1,0 +1,101 @@
+@startuml
+' Configuración básica
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+
+' Sistemas principales
+package "Procesamiento" {
+  [CDR Process] as CDRP
+  [SIP Softswitch 1] as SIP1
+  [SIP Softswitch 2] as SIP2
+  [PGW201] as PGW1
+  [PGW202] as PGW2
+}
+
+package "Sistema SMS" {
+  [kannel playsms] as KPLAY
+  [SMPP Server] as SMPP
+  [kannel esmebb] as KESME
+  [kannel operador] as KOPER
+  [SMSC] as SMSC
+  [BRIDGE] as BRIDGE
+}
+
+' Bases de datos
+database "PostgreSQL 203" as DB203
+database "PostgreSQL 204" as DB204
+database "PostgreSQL 209" as DB209
+database "dbcdrdolphin" as DBDLR {
+  [dlr_results] as TBDLR
+}
+
+' Componentes de procesamiento
+[CSV Processor] as CSVP
+[esme.sh] as SMSP
+[dlr.php] as DLRP
+[Report Generator] as REPORT
+[MNP API] as MNP
+[collect_mt.sh] as COLMT
+[collect_mo.sh] as COLMO
+
+' Componentes de análisis
+[cdr_imsi_real_time] as TAB1
+[consumo_dia] as TAB2
+[cdr_pgw_RealTime_est] as TAB3
+[cdr_pgw_file_est] as TAB4
+[cdr_smsc] as TABSMSC
+
+' Texto CDR DLV (primero declaramos este componente)
+[Texto CDR DLV] as TXTDLV
+
+' Flujos principales
+PGW1 --> CDRP
+PGW2 --> CDRP
+SIP1 --> CSVP
+SIP2 --> CSVP
+CSVP --> DB203
+CSVP --> DB204
+CSVP --> DB209
+
+' Flujo SMS - Actual
+KESME --> SMSP
+SMSC --> DLRP
+SMSP --> TBDLR
+DLRP --> TBDLR
+COLMT --> TABSMSC
+COLMO --> TABSMSC
+
+' Flujo SMS - Opción 1 (Generar TXT)
+SMSP ..> TXTDLV
+DLRP ..> TXTDLV
+TXTDLV --> DB203
+TXTDLV --> DB204
+TXTDLV --> DB209
+
+' Flujo SMS - Opción 2 (BRIDGE)
+KPLAY --> BRIDGE
+BRIDGE --> MNP
+MNP --> BRIDGE
+BRIDGE --> KOPER
+KOPER --> SMSC
+SMSC --> KOPER
+KOPER --> BRIDGE
+BRIDGE --> KPLAY
+
+' Flujo de análisis CDR
+CDRP --> TAB1
+CDRP --> TAB2
+TAB1 --> TAB3
+TAB3 --> TAB4
+
+' Notas
+note right of SIP2 : Nuevo servidor
+note right of BRIDGE : Intermediario para DLRs
+note top of TAB1 : Sesiones
+note top of TAB2 : Consumo
+
+legend
+  CDR SIP + DLV Integración
+endlegend
+
+@enduml

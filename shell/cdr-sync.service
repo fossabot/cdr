@@ -1,0 +1,16 @@
+[Unit]
+Description=CDR Sync Daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/home/usrdolphin/scripts/cdr_sync_user.sh --loop
+PIDFile=/home/usrdolphin/.run/cdr-sync.pid
+Restart=always
+RestartSec=60
+User=usrdolphin
+Group=cdr
+UMask=0007
+
+[Install]
+WantedBy=multi-user.default.target

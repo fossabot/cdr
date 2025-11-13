@@ -1,0 +1,18 @@
+[Unit]
+Description=SMSC Synchronization Service
+After=network.target
+
+[Service]
+Type=simple
+User=usrdolphin
+Group=cdr
+WorkingDirectory=/home/usrdolphin/scripts
+EnvironmentFile=/home/usrdolphin/scripts/.env.smsc
+ExecStart=/home/usrdolphin/scripts/smsc_sync_simplified.sh --loop
+Restart=always
+RestartSec=60
+StandardOutput=append:/home/usrdolphin/logs/smsc_sync/systemd-output.log
+StandardError=append:/home/usrdolphin/logs/smsc_sync/systemd-error.log
+
+[Install]
+WantedBy=multi-user.target

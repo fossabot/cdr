@@ -1,0 +1,19 @@
+# Configuración de rotación de logs para SMSC Sync
+/home/usrdolphin/logs/smsc_sync/*.log {
+    daily                   # Rotación diaria
+    rotate 30               # Mantener 30 archivos (un mes)
+    compress                # Comprimir archivos rotados
+    delaycompress           # Retrasar la compresión hasta el próximo ciclo
+    missingok               # No mostrar error si el archivo de log falta
+    notifempty              # No rotar si está vacío
+    create 0640 usrdolphin cdr  # Permisos para los nuevos archivos
+    sharedscripts           # Ejecutar los scripts postrotate/prerotate solo una vez
+    dateext                 # Usar extensión de fecha en lugar de números
+    dateformat .%Y-%m-%d    # Formato de fecha para los archivos rotados
+
+    postrotate
+        if systemctl is-active smsc-sync.service > /dev/null; then
+            systemctl reload-or-restart smsc-sync.service >/dev/null 2>&1 || true
+        fi
+    endscript
+}
