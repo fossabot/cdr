@@ -1,6 +1,7 @@
 # Mezzio Skeleton and Installer
 
 [![Build Status](https://github.com/mezzio/mezzio-skeleton/actions/workflows/continuous-integration.yml/badge.svg)](https://github.com/mezzio/mezzio-skeleton/actions/workflows/continuous-integration.yml)
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fdolphintic00-lab%2Fcdr.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fdolphintic00-lab%2Fcdr?ref=badge_shield)
 
 > ## 🇷🇺 Русским гражданам
 >
@@ -157,3 +158,7 @@ Please note that the installer tests remove installed config files and templates
 before and after running the tests.
 
 Before contributing read [the contributing guide](https://github.com/mezzio/.github/blob/master/CONTRIBUTING.md).
+
+
+## License
+[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fdolphintic00-lab%2Fcdr.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2Fdolphintic00-lab%2Fcdr?ref=badge_large)
